@@ -83,3 +83,12 @@ jobs:
           [ ${#apks[@]} -eq 1 ] || { echo "::error::expected exactly one APK, found ${#apks[@]}"; exit 1; }
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "${apks[0]}"
           (cd build/android && sha256sum -c ./*.sha256)
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Zakuroishi-android-vulkan11
+          path: |
+            build/android/zakuro-android-test-*.apk
+            build/android/*.sha256
+          if-no-files-found: error
+          retention-days: 7
