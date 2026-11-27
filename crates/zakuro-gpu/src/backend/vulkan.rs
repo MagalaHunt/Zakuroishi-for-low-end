@@ -260,12 +260,26 @@ impl VulkanPresenter {
             .window_handle()
             .map_err(|e| fail(format!("no window handle: {e}")))?;
 
-        // 1.3, which the renderer needs to share the device
+        // Request the highest Vulkan API supported by the loader, up to 1.3.
+        // The presenter itself uses the 1.1-era render-pass path. The shared
+        // hardware rasterizer separately checks the physical device's 1.3
+        // support before enabling its 1.3 features and commands.
+        let api_version = entry
+            .try_enumerate_instance_version()
+            .map_err(vk_fail("querying Vulkan instance version"))?
+            .unwrap_or(vk::API_VERSION_1_0)
+            .min(vk::API_VERSION_1_3);
+        log::info!(
+            "Vulkan loader supports API {}.{}.{}",
+            vk::version_major(api_version),
+            vk::version_minor(api_version),
+            vk::version_patch(api_version)
+        );
         let application = vk::ApplicationInfo::default()
             .application_name(c"Zakuro")
             .application_version(vk::make_api_version(0, 0, 1, 0))
             .engine_name(c"Zakuro")
-            .api_version(vk::API_VERSION_1_3);
+            .api_version(api_version);
 
         let extensions = ash_window::enumerate_required_extensions(display.as_raw())
             .map_err(vk_fail("querying surface extensions"))?

@@ -17,7 +17,9 @@ game's code is recompiled once on a PC with [3dsrecomp](https://github.com/feark
 An unofficial community fork, not an official release from the Zakuro developers.
 Previously named Zakuro Android. Existing installs update in place; the Android
 package, imported games and save locations are unchanged.
-Requires **64-bit ARM Android 11+ and Vulkan 1.3**. Games need a decrypted ROM and matching Android
+Requires **64-bit ARM Android 11+ and Vulkan 1.1** for presentation. Hardware-accelerated 3D
+still requires Vulkan 1.3 and compatible device features; on older GPUs, the emulator can fall
+back to software 3D, which may run slowly. Games need a decrypted ROM and matching Android
 ABI-5 native code built on a computer (ABI-4 builds still run); only the nightly build can import a
 folder with just the ROM, which then runs more slowly in the interpreter. The APK does not compile
 games on your handheld. **HD texture packs are optional.**

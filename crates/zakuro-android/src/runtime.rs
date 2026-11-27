@@ -67,7 +67,7 @@ impl Surface {
             window.0.height().max(1) as u32,
         );
         let presenter = VulkanPresenter::with_entry(&window, size, entry).map_err(|e| {
-            format!("Could not start Vulkan. Zakuro needs a Vulkan 1.3 capable driver. {e}")
+            format!("Could not start Vulkan. Zakuro needs a Vulkan 1.1 capable driver. {e}")
         })?;
         let mut surface = Self {
             presenter,
@@ -1011,7 +1011,13 @@ pub fn run(app: &AndroidApp) -> Result<(), String> {
                 platform::message(app, "Frame interpolation requires shared GPU presentation");
             }
             if settings.hardware_renderer && !loaded.gpu.draws_on_gpu() {
-                return Err("Could not start the Vulkan hardware renderer. Select Software 3D rendering to troubleshoot, or use a compatible Vulkan 1.3 driver.".into());
+                log::warn!(
+                    "Vulkan hardware rasterizer unavailable; continuing with software 3D"
+                );
+                platform::message(
+                    app,
+                    "Hardware 3D is unavailable on this device. Using software 3D for compatibility; performance may be slow.",
+                );
             }
             if !loaded.gpu.shows_directly() {
                 log::warn!("Vulkan renderer is not sharing the presentation device");
